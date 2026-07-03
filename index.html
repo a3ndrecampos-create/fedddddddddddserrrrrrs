@@ -494,7 +494,7 @@
                     <option value="SPAWN_LARGE_CHILENA">Spawner Pipa Grande + Chilena (Amarela)</option>
                 </select>
                 <button onclick="saveMemberConfig()" class="btn-add" style="background: #27ae60;">SALVAR</button>
-                <button onclick="testTrigger('membro')" class="btn-test" style="height: 30px;">TESTAR</button>
+                <button onclick="testTrigger('member')" class="btn-test" style="height: 30px;">TESTAR</button>
             </div>
         </div>
 
@@ -916,18 +916,25 @@ document.getElementById('festCombatInput').value = duracaoCombatMinutos;
 
 let winStats = JSON.parse(localStorage.getItem('pipa_cut_stats')) || {}; 
 let eventMappings = JSON.parse(localStorage.getItem('pipa_events')) || { 
-    "membro": "SPAWN_RANDOM", 
+    "member": "SPAWN_RANDOM", 
     "compartilhar": "SPAWN_RANDOM",
     "5655": "CEROL", 
     "rose": "CEROL",
     "curtida_like": "CURA_15"
 };
 
+// Migração: renomeia chave "membro" para "member" se necessário
+if (eventMappings["membro"] && !eventMappings["member"]) {
+    eventMappings["member"] = eventMappings["membro"];
+    delete eventMappings["membro"];
+    localStorage.setItem('pipa_events', JSON.stringify(eventMappings));
+}
+
 let likeThreshold = parseInt(localStorage.getItem('pipa_like_threshold')) || 10;
 let damageGlobalMultiplier = 0.3;
 document.getElementById('likeThresholdInput').value = likeThreshold;
 if(eventMappings["curtida_like"]) document.getElementById('likeActionSelect').value = eventMappings["curtida_like"];
-if(eventMappings["membro"]) document.getElementById('memberActionSelect').value = eventMappings["membro"];
+if(eventMappings["member"]) document.getElementById('memberActionSelect').value = eventMappings["member"];
 if(eventMappings["compartilhar"]) document.getElementById('shareActionSelect').value = eventMappings["compartilhar"];
 
 function toggleAudio() {
@@ -1485,7 +1492,7 @@ function saveLikeConfig() {
 }
 
 function saveMemberConfig() {
-    eventMappings["membro"] = document.getElementById('memberActionSelect').value;
+    eventMappings["member"] = document.getElementById('memberActionSelect').value;
     localStorage.setItem('pipa_events', JSON.stringify(eventMappings));
     renderEvents();
 }
@@ -1570,7 +1577,7 @@ function testTrigger(key) {
     
     let testUser = "TESTE_LIVE";
     if(key === "curtida_like") testUser = "LIKES_TEST";
-    if(key === "membro") testUser = "MEMBRO_TEST";
+    if(key === "member") testUser = "MEMBRO_TEST";
     if(key === "compartilhar") testUser = "SHARE_TEST";
     
     if(action.startsWith("SPAWN_")) {
